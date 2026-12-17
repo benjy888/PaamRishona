@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // רק מי שמחזיק בקוד הפרטי (24 תווים אקראיים) יכול להגיע לזוג, ואי אפשר לקבל רשימה של זוגות.
+    function knowsCode(code) {
+      return request.auth != null && code.size() == 24;
+    }
+    match /couples/{code} {
+      allow get, create, update: if knowsCode(code);
+      allow list, delete: if false;
+      match /{col}/{id} {
+        allow read, write: if knowsCode(code) && col in ['ideas', 'votes', 'memories'];
+      }
+    }
+  }
+}
