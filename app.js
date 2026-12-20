@@ -6,6 +6,7 @@ import { PLACES, shabbatFor, inShabbat } from './shabbat.js';
 import { ctx, $, esc, disk, S, C, me, other, them, g, allIdeas, ideaById, vote, openIdeas, matches, fmt, hour, dayName, longDate, table, seg, toast, openSheet, closeSheet } from './ui.js';
 import { todayView } from './views/today.js';
 import * as cal from './views/calendar.js';
+import * as home from './views/home.js';
 import { today as dayNow, addDays } from './dates.js';
 
 const view = $('#view'), nav = $('#nav'), sheet = $('#sheet'), party = $('#party');
@@ -229,14 +230,17 @@ function render() {
     return;
   }
   const y = scrollY, week = tab === 'table' && sub === 'week';
+  const a = document.activeElement, keep = a?.id && view.contains(a) && 'value' in a ? { id: a.id, value: a.value, start: a.selectionStart, end: a.selectionEnd } : null;
   // כל לשונית במקום אחר בבית: השולחן, הלוח על הקיר. ההגדרות נפתחות מהכפתור בפינה.
   document.documentElement.dataset.world = WORLD[tab] || 'table';
   $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--world').trim();
   const corner = tab === 'us'
     ? `<button class="corner" data-act="back" aria-label="לחזור">${icon('x')}</button>`
     : `<button class="corner" data-tab="us" aria-label="הגדרות">${icon('us')}</button>`;
-  view.innerHTML = corner + { today: todayView, table: tableView, cal: cal.calView, us: usView }[tab]();
+  view.innerHTML = corner + { today: todayView, table: tableView, home: home.homeView, cal: cal.calView, us: usView }[tab]();
   scrollTo(0, y);
+  // סנכרון שמגיע באמצע הקלדה לא מוציא מהשדה
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.value; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.start, keep.end); } catch { /* לא שדה טקסט */ } } }
   nav.hidden = false;
   if (tab === 'us' && gcal.available) gcal.preload().catch(() => {});
   if (week && linked() && c.plan && !inCalendar()) gcal.preload().catch(() => {});
@@ -248,8 +252,8 @@ function render() {
 const seen = () => disk.get('pr:seen') || [];
 // הלשוניות בסרגל, לפי הסדר מימין. בית ומטרות יצטרפו בשלבים הבאים, במקומות שלהם:
 // היום, שולחן, בית, יומן, מטרות
-const TABS = [['today', 'היום'], ['table', 'שולחן'], ['cal', 'יומן']];
-const WORLD = { today: 'table', table: 'table', cal: 'wall', us: 'table' };
+const TABS = [['today', 'היום'], ['table', 'שולחן'], ['home', 'בית'], ['cal', 'יומן']];
+const WORLD = { today: 'table', table: 'table', home: 'fridge', cal: 'wall', us: 'table' };
 const SUBS = ['week', 'pick', 'album'];
 function go(t) {
   if (SUBS.includes(t)) { tab = 'table'; sub = t; } else { if (t === 'us' && tab !== 'us') back = tab; tab = t; }
@@ -499,10 +503,23 @@ const acts = {
     dt('noam', { title: 'נועם', owner: 'a', kind: 'birthday', date: ago(40, 27) });
     dt('maya', { title: 'מאיה', owner: 'b', kind: 'birthday', date: ago(12, 19), hebrew: true, secret: { a: 'הספר שהיא הסתכלה עליו בחנות' } });
     dt('exams', { title: 'מבחנים', owner: 'b', kind: 'busy', date: addDays(t, -2), end: addDays(t, 11), yearly: false });
+    // בית לדוגמה: קניות, משימות (אחת באיחור, אחת שחוזרת, אחת בלי אחראי) ונושא להחליט
+    const sh = (n, name, note = '', done = false) => { st.shop['demo-s' + n] = { name, note, by: n % 2 ? 'a' : 'b', done, doneAt: done ? Date.now() - n * 6e4 : null, createdAt: Date.now() - (10 - n) * 6e4 }; };
+    sh(1, 'חלב'); sh(2, 'לחם', 'מחמצת'); sh(3, 'עגבניות', '1 קילו'); sh(4, 'קפה', '', true);
+    st.couple.shopHistory = ['ביצים', 'גבינה צהובה', 'שמפו', 'אורז'];
+    const tk = (id, x) => { st.tasks['demo-' + id] = { notes: '', owner: null, due: null, repeat: null, done: false, doneBy: null, doneAt: null, by: 'a', createdAt: Date.now(), ...x }; };
+    tk('bill', { title: 'לשלם חשמל', owner: 'a', due: addDays(t, -2) });
+    tk('plants', { title: 'להשקות עציצים', owner: 'both', due: t, repeat: { every: 1, unit: 'week' } });
+    tk('trash', { title: 'להוריד מחזור', due: t });
+    tk('car', { title: 'טסט לאוטו', owner: 'b', due: addDays(t, 5) });
+    tk('shelf', { title: 'לתלות מדף בסלון' });
+    st.decisions['demo-d1'] = { topic: 'איפה עושים את ליל הסדר', notes: { b: 'אצל ההורים שלי, ובשבועות אצל שלך' }, status: 'open', decision: '', by: 'b', createdAt: Date.now(), decidedAt: null };
+    st.decisions['demo-d2'] = { topic: 'מנוי לחדר כושר', notes: { a: 'רק אם זה קרוב לבית', b: 'מסכימה' }, status: 'decided', decision: 'נרשמים למקום ליד הבית מינואר', by: 'a', createdAt: Date.now() - 864e6, decidedAt: Date.now() - 432e6 };
     dt('grandma', { title: 'סבתא רחל', owner: 'a', kind: 'family', date: ago(3, 81), notes: 'להתקשר בבוקר' });
     await store.patchCouple({ demo: true });
   },
   ...cal.acts,
+  ...home.acts,
 };
 async function open2(people) {
   code = newCode(); ctx.who = 'a';
@@ -544,6 +561,7 @@ const forms = {
     if (!f.get('id')) { await store.set('votes', `${ctx.who}_${id}`, { v: 'yes', at: Date.now() }); closeSheet(); toast(`נוסף לחפיסה של ${them().name}`); } else setTimeout(ideasSheet, 60);
   },
   ...cal.forms,
+  ...home.forms,
 };
 const joinNow = (c) => acts.join({ dataset: { id: c } });
 

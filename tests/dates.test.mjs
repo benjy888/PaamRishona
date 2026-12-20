@@ -84,3 +84,24 @@ test('ימים בחודש לתאריך שנתי', () => {
   assert.deepEqual(daysIn(x, '2026-12-01', '2026-12-31'), ['2026-12-05']);
   assert.deepEqual(daysIn({ ...x, yearly: false }, '2026-12-01', '2026-12-31'), []);
 });
+
+import { nextDue, dueGroup } from '../dates.js';
+
+test('משימה שחוזרת: המועד הבא נספר מהמועד, לא מהיום', () => {
+  assert.equal(nextDue('2026-12-15', { every: 1, unit: 'week' }), '2026-12-22');
+  assert.equal(nextDue('2026-12-15', { every: 2, unit: 'week' }), '2026-12-29');
+  assert.equal(nextDue('2026-12-31', { every: 1, unit: 'day' }), '2027-01-01');
+  assert.equal(nextDue('2026-12-15', { every: 1, unit: 'month' }), '2027-01-15');
+  assert.equal(nextDue('2027-01-31', { every: 1, unit: 'month' }), '2027-02-28');
+  assert.equal(nextDue('2028-01-31', { every: 1, unit: 'month' }), '2028-02-29');
+  assert.equal(nextDue('2026-11-30', { every: 3, unit: 'month' }), '2027-02-28');
+});
+
+test('קבוצות של משימות לפי מועד', () => {
+  const t = '2026-12-20';
+  assert.equal(dueGroup(null, t), 'none');
+  assert.equal(dueGroup('2026-12-19', t), 'late');
+  assert.equal(dueGroup('2026-12-20', t), 'today');
+  assert.equal(dueGroup('2026-12-26', t), 'week');
+  assert.equal(dueGroup('2026-12-27', t), 'later');
+});

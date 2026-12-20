@@ -102,3 +102,20 @@ export function label(x, n) {
 export function inDays(n) {
   return n === 0 ? 'היום' : n === 1 ? 'מחר' : n === 2 ? 'מחרתיים' : n < 7 ? `בעוד ${n} ימים` : n === 7 ? 'בעוד שבוע' : n < 14 ? `בעוד ${n} ימים` : n === 14 ? 'בעוד שבועיים' : `בעוד ${n} ימים`;
 }
+
+/* ---------- משימות שחוזרות ---------- */
+// המועד הבא נספר מהמועד הקודם, לא מהיום. חודש: אותו יום בחודש, או היום האחרון אם אין כזה.
+export function nextDue(due, { every = 1, unit = 'week' } = {}) {
+  if (unit === 'day') return addDays(due, every);
+  if (unit === 'week') return addDays(due, 7 * every);
+  const d = parse(due), y = d.getUTCFullYear(), m = d.getUTCMonth() + every;
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return iso(new Date(Date.UTC(y, m, Math.min(d.getUTCDate(), last))));
+}
+
+// לאיזו קבוצה משימה שייכת: באיחור, היום, השבוע, אחר כך, בלי תאריך
+export function dueGroup(due, t) {
+  if (!due) return 'none';
+  const n = diffDays(t, due);
+  return n < 0 ? 'late' : n === 0 ? 'today' : n <= 6 ? 'week' : 'later';
+}

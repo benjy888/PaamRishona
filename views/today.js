@@ -2,6 +2,7 @@
 import { SIZES } from '../ideas.js';
 import { ctx, esc, C, them, g, ideaById, longDate, dayName, hour, fmt, table } from '../ui.js';
 import { upcoming, dateRow, anniversarySoon } from './calendar.js';
+import { dueTasks, taskRow } from './home.js';
 import { today, hebrewLabel } from '../dates.js';
 
 // התוכנית של השבוע, בקטן. כשהתור של הצד השני ואין תוכנית, אין מה להראות.
@@ -25,7 +26,10 @@ export function todayView() {
   if (soon) parts.push(soon);
   const dates = upcoming(14, 3);
   if (dates.length) parts.push(`<section class="napkin"><span class="label">תאריכים קרובים</span><div class="when-list">${dates.map(({ x, o }) => dateRow(x, o)).join('')}</div><button class="link" data-tab="cal">ליומן</button></section>`);
-  // בשלבים הבאים: משימות בית שהגיע זמנן (עד 3), וצעד הבא במטרות (עד 2)
+  // מהבית רק משימות שהגיע זמנן, עד 3. שום דבר אחר מהבית לא עולה לכאן.
+  const tasks = dueTasks(3);
+  if (tasks.length) parts.push(`<section class="napkin"><span class="label">בבית</span><div class="tasks">${tasks.map(taskRow).join('')}</div><button class="link" data-act="toTasks">לכל המשימות</button></section>`);
+  // בשלב הבא: הצעד הבא במטרות (עד 2)
 
   const head = `<h1>היום</h1><p class="lead">${fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}, ${hebrewLabel(t)}</p>`;
   if (!parts.length) {
