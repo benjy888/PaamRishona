@@ -4,7 +4,7 @@
 import { firebaseConfig } from './config.js';
 
 // אוספים חדשים מוסיפים גם כאן וגם ב־firestore.rules
-export const COLS = ['ideas', 'votes', 'memories', 'dates', 'shop', 'tasks', 'decisions'];
+export const COLS = ['ideas', 'votes', 'memories', 'dates', 'shop', 'tasks', 'decisions', 'goals'];
 const empty = () => ({ couple: null, ...Object.fromEntries(COLS.map((c) => [c, {}])) });
 
 export function newCode() {

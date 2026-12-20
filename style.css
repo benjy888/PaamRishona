@@ -315,3 +315,32 @@ h3 { font: 700 1.7rem/1 var(--display); margin: 0 0 .4rem; }
 .fridge-switch { max-width: 100%; }
 .fridge-switch button { white-space: nowrap; padding-inline: .85rem; }
 @media (max-width: 360px) { .fridge-switch button { padding-inline: .6rem; font-size: .95rem; } }
+
+/* ===== מטרות: לוח שעם עם סיכות. מעודד, בלי לחץ ===== */
+[data-world="cork"] { --world: #C99A66; --ink: #34113F; --on-ink: #FFFDFB; --paper: #FFFDFB; }
+[data-world="cork"] body, html[data-world="cork"] { background-color: var(--world); }
+[data-world="cork"] body { background-image: radial-gradient(rgb(110 64 30 / .28) 1px, transparent 1.4px), radial-gradient(rgb(255 236 200 / .28) 1px, transparent 1.4px); background-size: 9px 9px, 13px 13px; background-position: 0 0, 4px 6px; }
+[data-world="cork"] #view > h1, [data-world="cork"] #view > .lead { color: #2A0E33; }
+.paper { margin-top: 1.4rem; padding: 1.1rem 1rem; background: var(--paper); color: #34113F; box-shadow: 0 6px 12px -8px rgb(60 30 10 / .6); }
+.board-group { margin-top: 1.6rem; } .board-group > h2 { color: #2A0E33; }
+.board { display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem .9rem; margin-top: .8rem; }
+.goal-card { position: relative; display: grid; align-content: start; gap: .45rem; min-height: 9rem; padding: 1.75rem .85rem .9rem; border: 0; background: var(--paper); color: #34113F; text-align: start; box-shadow: 0 8px 12px -8px rgb(60 30 10 / .65); }
+.goal-card:nth-child(2n) { rotate: 1.4deg; } .goal-card:nth-child(2n + 1) { rotate: -1.1deg; }
+.goal-card::before { content: ""; position: absolute; top: .35rem; left: 50%; width: .95rem; height: .95rem; margin-left: -.48rem; border-radius: 50%; background: var(--pin); box-shadow: inset -2px -2px 0 rgb(0 0 0 / .22), 1px 3px 3px rgb(0 0 0 / .3); }
+.goal-card b { font: 400 1.45rem/1.1 var(--hand); overflow-wrap: anywhere; }
+.goal-card .next { font-size: .93rem; overflow-wrap: anywhere; }
+.goal-card .next span { display: block; font-size: .8rem; font-weight: 600; opacity: .75; }
+.cheer-line { font-size: .85rem; font-style: italic; opacity: .85; overflow-wrap: anywhere; }
+.later-list h3 { margin-bottom: .2rem; }
+.steps .as-first { border-top: 0; padding-inline-start: 2.4rem; }
+.steps .as-first .link { min-height: 2.75rem; padding-top: 0; font-size: .93rem; }
+.steps .box { font-weight: 700; }
+.cheers blockquote p { font-size: 1.3rem; }
+.step-line { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: center; width: 100%; min-height: 3.2rem; padding: .5rem 0; border: 0; border-top: 1px solid #E4D9E8; background: none; color: #34113F; text-align: start; }
+.step-line:first-child { border-top: 0; }
+.step-line i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dot); }
+.step-line b { display: block; font-weight: 600; } .step-line span span { font-size: .9rem; }
+.goal { --cat: #8CC9EF; --cat-ink: #34113F; }
+@media (max-width: 360px) { .board { grid-template-columns: 1fr; } }
+.sheet blockquote p { padding-inline-start: .2em; }
+.link { min-width: 2.75rem; }

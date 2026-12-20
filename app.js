@@ -7,6 +7,7 @@ import { ctx, $, esc, disk, S, C, me, other, them, g, allIdeas, ideaById, vote, 
 import { todayView } from './views/today.js';
 import * as cal from './views/calendar.js';
 import * as home from './views/home.js';
+import * as goals from './views/goals.js';
 import { today as dayNow, addDays } from './dates.js';
 
 const view = $('#view'), nav = $('#nav'), sheet = $('#sheet'), party = $('#party');
@@ -150,7 +151,9 @@ function albumView() {
   const body = albumTab === 'coffee'
     ? (coffee.length ? `<div class="cups">${coffee.map((m, n) => `<button data-act="memory" data-id="${esc(m.id)}"><svg viewBox="-90 -86 180 176">${cup(C().people[m.by]?.color || '#FF6F91', { art: C().people[m.by]?.latte, turn: n * 70 + 20 })}</svg>${esc(m.place || m.title)}</button>`).join('')}</div>` : '<div class="napkin" style="margin-top:1rem"><p>כל ״קפה במקום חדש״ יוסיף כאן ספל עם שם המקום.</p></div>')
     : `<div class="photos">${all.map((m) => `<button class="photo ${m.cat}" data-act="memory" data-id="${esc(m.id)}"><span class="shot">${m.photo ? `<img src="${esc(m.photo)}" alt="">` : art(m.cat, m.art)}</span><b>${esc(m.title)}</b></button>`).join('')}</div>`;
-  return `<h1>${all.length === 1 ? 'הפעם הראשונה שלכם' : `${all.length} פעמים ראשונות`}</h1>
+  // מטרות שהושגו נשמרות באלבום, אבל לא נספרות כפעמים ראשונות
+  const firsts = all.filter((m) => m.cat !== 'goal').length;
+  return `<h1>${firsts === 0 ? 'האלבום שלכם' : firsts === 1 ? 'הפעם הראשונה שלכם' : `${firsts} פעמים ראשונות`}</h1>
     <div class="filters"><button class="chip" data-act="albumTab" data-id="all" aria-pressed="${albumTab === 'all'}">הכול</button><button class="chip" data-act="albumTab" data-id="coffee" aria-pressed="${albumTab === 'coffee'}">שולחן הקפה</button><button class="chip" data-act="addMemory">להוסיף</button></div>${body}`;
 }
 
@@ -237,7 +240,7 @@ function render() {
   const corner = tab === 'us'
     ? `<button class="corner" data-act="back" aria-label="לחזור">${icon('x')}</button>`
     : `<button class="corner" data-tab="us" aria-label="הגדרות">${icon('us')}</button>`;
-  view.innerHTML = corner + { today: todayView, table: tableView, home: home.homeView, cal: cal.calView, us: usView }[tab]();
+  view.innerHTML = corner + { today: todayView, table: tableView, home: home.homeView, cal: cal.calView, goals: goals.goalsView, us: usView }[tab]();
   scrollTo(0, y);
   // סנכרון שמגיע באמצע הקלדה לא מוציא מהשדה
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.value; el.focus({ preventScroll: true }); try { el.setSelectionRange(keep.start, keep.end); } catch { /* לא שדה טקסט */ } } }
@@ -250,10 +253,9 @@ function render() {
   bindCard();
 }
 const seen = () => disk.get('pr:seen') || [];
-// הלשוניות בסרגל, לפי הסדר מימין. בית ומטרות יצטרפו בשלבים הבאים, במקומות שלהם:
-// היום, שולחן, בית, יומן, מטרות
-const TABS = [['today', 'היום'], ['table', 'שולחן'], ['home', 'בית'], ['cal', 'יומן']];
-const WORLD = { today: 'table', table: 'table', home: 'fridge', cal: 'wall', us: 'table' };
+// הלשוניות בסרגל, לפי הסדר מימין
+const TABS = [['today', 'היום'], ['table', 'שולחן'], ['home', 'בית'], ['cal', 'יומן'], ['goals', 'מטרות']];
+const WORLD = { today: 'table', table: 'table', home: 'fridge', cal: 'wall', goals: 'cork', us: 'table' };
 const SUBS = ['week', 'pick', 'album'];
 function go(t) {
   if (SUBS.includes(t)) { tab = 'table'; sub = t; } else { if (t === 'us' && tab !== 'us') back = tab; tab = t; }
@@ -261,6 +263,8 @@ function go(t) {
 }
 ctx.render = () => render();
 ctx.go = go;
+ctx.memoryForm = (o) => memoryForm(o);
+ctx.planSheet = (id) => planSheet(id);
 
 /* ---------- החלקה על כרטיס ---------- */
 function bindCard() {
@@ -350,10 +354,11 @@ function checkShabbat() {
 }
 
 /* ---------- זיכרון ---------- */
-function memoryForm({ ideaId, place = '', planId = '', by = ctx.who } = {}) {
-  const i = ideaId ? ideaById(ideaId) : null;
-  openSheet(i ? 'איך היה?' : 'פעם ראשונה שכבר הייתה', `<form data-form="memory" class="stack"><input type="hidden" name="ideaId" value="${esc(ideaId)}"><input type="hidden" name="planId" value="${esc(planId)}"><input type="hidden" name="by" value="${by}">
-    ${i ? `<p><b>${esc(i.title)}</b></p>` : `<label>מה עשיתם<input name="title" required maxlength="50"></label><div><span class="label">סוג</span>${seg('cat', Object.entries(CATS), 'trip')}</div><label>מתי<input type="date" name="date" required value="${toInput(new Date()).slice(0, 10)}" max="${toInput(new Date()).slice(0, 10)}"></label>`}
+// goal: מטרה שהושגה נשמרת באלבום בקטגוריה משלה, עם ציור של פסגה
+function memoryForm({ ideaId, place = '', planId = '', by = ctx.who, goal = null } = {}) {
+  const i = ideaId ? ideaById(ideaId) : null, day = toInput(new Date()).slice(0, 10);
+  openSheet(i ? 'איך היה?' : goal ? 'לשמור באלבום' : 'פעם ראשונה שכבר הייתה', `<form data-form="memory" class="stack"><input type="hidden" name="ideaId" value="${esc(ideaId)}"><input type="hidden" name="planId" value="${esc(planId)}"><input type="hidden" name="by" value="${by}">
+    ${i ? `<p><b>${esc(i.title)}</b></p>` : goal ? `<input type="hidden" name="cat" value="goal"><label>מה השגתם<input name="title" required maxlength="50" value="${esc(goal)}"></label><label>מתי<input type="date" name="date" required value="${day}" max="${day}"></label>` : `<label>מה עשיתם<input name="title" required maxlength="50"></label><div><span class="label">סוג</span>${seg('cat', Object.entries(CATS), 'trip')}</div><label>מתי<input type="date" name="date" required value="${toInput(new Date()).slice(0, 10)}" max="${toInput(new Date()).slice(0, 10)}"></label>`}
     <label>משפט אחד שלך<textarea class="hand" name="line" maxlength="200" placeholder="מה תרצה לזכור מזה?"></textarea></label>
     <label>איפה הייתם<input name="place" maxlength="80" value="${esc(place)}"></label>
     <label>תמונה אחת<input type="file" name="photo" accept="image/*" style="display:block;margin-top:.5rem;max-width:100%"></label>
@@ -515,11 +520,20 @@ const acts = {
     tk('shelf', { title: 'לתלות מדף בסלון' });
     st.decisions['demo-d1'] = { topic: 'איפה עושים את ליל הסדר', notes: { b: 'אצל ההורים שלי, ובשבועות אצל שלך' }, status: 'open', decision: '', by: 'b', createdAt: Date.now(), decidedAt: null };
     st.decisions['demo-d2'] = { topic: 'מנוי לחדר כושר', notes: { a: 'רק אם זה קרוב לבית', b: 'מסכימה' }, status: 'decided', decision: 'נרשמים למקום ליד הבית מינואר', by: 'a', createdAt: Date.now() - 864e6, decidedAt: Date.now() - 432e6 };
+    // מטרות לדוגמה: שתיים של נועם, אחת של מאיה עם מילה טובה, ופרויקט משותף
+    const gl = (id, x) => { st.goals['demo-' + id] = { why: '', target: null, steps: [], cheers: [], status: 'active', by: x.owner === 'both' ? 'a' : x.owner, createdAt: Date.now() - id.length * 6e4, doneAt: null, ...x }; };
+    const stp = (...xs) => xs.map(([text, done], n) => ({ id: 's' + n, text, done: !!done, doneAt: done ? Date.now() - 864e5 : null }));
+    gl('run', { title: 'לרוץ 10 ק״מ', owner: 'a', why: 'להרגיש חזק יותר', target: addDays(t, 90), steps: stp(['לקנות נעליים', 1], ['לרוץ 3 ק״מ ברצף'], ['לרוץ 5 ק״מ']) });
+    gl('guitar', { title: 'לנגן שיר שלם בגיטרה', owner: 'a', steps: stp(['ללמוד 4 אקורדים']) });
+    gl('course', { title: 'לסיים את קורס הצילום', owner: 'b', steps: stp(['שיעור 3', 1], ['שיעור 4'], ['פרויקט סיום']), cheers: [{ by: 'a', text: 'התמונות מהשבוע היו מדהימות', kind: 'cheer', at: Date.now() - 36e5 }] });
+    gl('trip', { title: 'טיול בצפון לשלושה ימים', owner: 'both', steps: stp(['לבחור תאריכים', 1], ['לישון בצימר על הכנרת'], ['לרדת לנחל עם כלי קפה']) });
+    gl('read', { title: 'לקרוא 12 ספרים', owner: 'b', status: 'done', doneAt: Date.now() - 864e6 });
     dt('grandma', { title: 'סבתא רחל', owner: 'a', kind: 'family', date: ago(3, 81), notes: 'להתקשר בבוקר' });
     await store.patchCouple({ demo: true });
   },
   ...cal.acts,
   ...home.acts,
+  ...goals.acts,
 };
 async function open2(people) {
   code = newCode(); ctx.who = 'a';
@@ -562,6 +576,7 @@ const forms = {
   },
   ...cal.forms,
   ...home.forms,
+  ...goals.forms,
 };
 const joinNow = (c) => acts.join({ dataset: { id: c } });
 

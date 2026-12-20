@@ -3,6 +3,7 @@ import { SIZES } from '../ideas.js';
 import { ctx, esc, C, them, g, ideaById, longDate, dayName, hour, fmt, table } from '../ui.js';
 import { upcoming, dateRow, anniversarySoon } from './calendar.js';
 import { dueTasks, taskRow } from './home.js';
+import { myNextSteps } from './goals.js';
 import { today, hebrewLabel } from '../dates.js';
 
 // התוכנית של השבוע, בקטן. כשהתור של הצד השני ואין תוכנית, אין מה להראות.
@@ -29,7 +30,9 @@ export function todayView() {
   // מהבית רק משימות שהגיע זמנן, עד 3. שום דבר אחר מהבית לא עולה לכאן.
   const tasks = dueTasks(3);
   if (tasks.length) parts.push(`<section class="napkin"><span class="label">בבית</span><div class="tasks">${tasks.map(taskRow).join('')}</div><button class="link" data-act="toTasks">לכל המשימות</button></section>`);
-  // בשלב הבא: הצעד הבא במטרות (עד 2)
+  // שורה אחת לכל מטרה פעילה שלך או של שניכם: רק הצעד הבא, עד 2
+  const steps = myNextSteps(2);
+  if (steps.length) parts.push(`<section class="napkin"><span class="label">הצעד הבא</span><div class="when-list">${steps.join('')}</div></section>`);
 
   const head = `<h1>היום</h1><p class="lead">${fmt(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}, ${hebrewLabel(t)}</p>`;
   if (!parts.length) {

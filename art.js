@@ -84,6 +84,14 @@ const ART = {
   ],
 };
 
+// מטרה שהושגה: פסגה עם דגל, ושביל נקודות שמוביל אליה
+ART.goal = [
+  () => `<circle cx="-92" cy="-62" r="24" fill="#FFB81C"/>
+    <path d="M-140 96-46-22-8 26 48-66 140 96Z" fill="#34113F"/><path d="M48-66 30-40 40-34 48-46 58-32 68-38Z" fill="#FFFDFB"/>
+    <path d="M-86 86c34-18 58-6 78-30s26-46 48-82" stroke="#FF6F91" stroke-width="6" stroke-dasharray="1 13" stroke-linecap="round" fill="none"/>
+    <path d="M48-66v-44" stroke="#FFFDFB" stroke-width="5" stroke-linecap="round"/><path d="M48-110 88-99 48-86Z" fill="#FFB81C"/>`,
+];
+
 export function art(cat, variant = 0) {
   const set = ART[cat] || ART.learn;
   return `<svg class="art" viewBox="-160 -120 320 240" aria-hidden="true">${set[variant % set.length]()}</svg>`;
