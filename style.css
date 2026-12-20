@@ -198,3 +198,67 @@ blockquote { margin: 0; } blockquote p { font: 400 1.5rem/1.3 var(--hand); overf
 
 .stack > .napkin + .napkin { margin-top: 0; }
 #view:has([data-act=haveInvite]) { min-height: 100dvh; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-between; }
+
+/* ===== עולמות: כל לשונית במקום אחר בבית ===== */
+:root { --world: var(--cloth); }
+/* הקיר של היומן: טיח חם, ולוח שנה מנייר תלוי עליו */
+[data-world="wall"] { --world: #F3E3CD; --ink: #34113F; --on-ink: #FFFDFB; --paper: #FFFDFB; --mark: #E2553F; }
+[data-world="wall"] body, html[data-world="wall"] { background-color: var(--world); }
+[data-world="wall"] body { background-image: radial-gradient(color-mix(in srgb, #B98A5E 14%, transparent) 1px, transparent 1.2px); background-size: 7px 7px; }
+
+/* כפתור ההגדרות בפינה */
+#view { position: relative; }
+.corner { position: absolute; top: calc(.9rem + env(safe-area-inset-top)); inset-inline-end: .75rem; z-index: 2; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; background: var(--foam); color: #34113F; box-shadow: 0 1px 2px rgb(52 17 63 / .25); }
+.corner + h1, .corner + .switch { margin-inline-end: 3.4rem; }
+
+/* מתג בתוך השולחן: השבוע, לבחור, אלבום */
+.switch { display: flex; gap: .2rem; width: fit-content; max-width: calc(100% - 3.4rem); margin-bottom: 1.1rem; padding: .25rem; border-radius: 99rem; background: var(--foam); }
+.switch button { min-height: 2.75rem; padding: .3rem 1rem; border: 0; border-radius: 99rem; background: none; color: #34113F; font-weight: 500; }
+.switch [aria-pressed="true"] { background: #34113F; color: #FFFDFB; font-weight: 600; }
+#nav button { flex-basis: 6.5rem; }
+
+/* היום */
+.today .napkin h2 { font-size: 2.2rem; margin-top: .2rem; }
+.napkin .label { font-size: .93rem; }
+.soon { margin: 0 0 1.2rem; }
+.today .soon { margin: 0; }
+.soon p { margin-bottom: .2rem; }
+.busy-note { margin: -.4rem 0 .9rem; padding: .55rem .9rem; border-radius: .8rem; background: var(--foam); color: #34113F; }
+
+/* רשימת תאריכים */
+.when-list { display: grid; margin-top: .4rem; }
+.when-row { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; width: 100%; min-height: 3.4rem; padding: .55rem 0; border: 0; border-top: 1px solid #E4D9E8; background: none; color: #34113F; text-align: start; }
+.when-row:first-child { border-top: 0; }
+.when-row b { display: block; font-weight: 600; }
+.when-row span span { font-size: .93rem; }
+.when-row .in { font-size: .88rem; font-weight: 600; white-space: nowrap; }
+.when-row i, .legend i, .dots i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: var(--dot); flex: none; }
+.section .when-list { background: var(--paper, var(--foam)); padding: .2rem 1rem; border-radius: 6px; }
+
+/* לוח השנה על הקיר */
+.wall-cal { position: relative; margin-top: 1.6rem; padding: 0 .6rem .8rem; border-radius: 4px 4px 6px 6px; background: var(--paper); color: #34113F; box-shadow: 0 1px 0 rgb(52 17 63 / .1), 0 14px 22px -14px rgb(90 46 26 / .55); }
+.wall-cal::before { content: ""; position: absolute; top: -.85rem; inset-inline: 22%; height: 1.4rem; background: radial-gradient(circle at 10% 50%, #34113F .32rem, transparent .36rem), radial-gradient(circle at 90% 50%, #34113F .32rem, transparent .36rem); }
+.wall-cal header { display: flex; align-items: center; justify-content: space-between; margin: 0 -.6rem .5rem; padding: .9rem .3rem .7rem; border-radius: 4px 4px 0 0; background: var(--mark); color: #FFFDFB; text-align: center; }
+.wall-cal header h2 { font-size: 2.4rem; }
+.wall-cal header .hint { font-size: .88rem; }
+.nav-month { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 0; border-radius: 50%; background: none; color: inherit; }
+.wall-cal .week, .wall-cal .days { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.wall-cal .week span { font-size: .85rem; font-weight: 600; opacity: .7; padding-bottom: .2rem; }
+.day { display: grid; justify-items: center; align-content: start; gap: .15rem; min-height: 2.9rem; padding: .3rem 0 .2rem; border: 0; border-radius: .6rem; background: none; color: inherit; font-weight: 500; font-variant-numeric: tabular-nums; }
+.day > span:first-child { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 50%; }
+.day.now > span:first-child { background: #34113F; color: #FFFDFB; font-weight: 700; }
+.day.busy { background: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, #B98A5E 16%, transparent) 5px 7px); }
+.dots { display: flex; gap: 2px; min-height: .5rem; }
+.dots i { width: .5rem; height: .5rem; }
+.wall-cal > .link { display: block; margin: .2rem auto 0; }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .9rem 0 1.2rem; font-size: .93rem; font-weight: 500; }
+.legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.pair:has(> [hidden]) { grid-template-columns: 1fr; }
+.pair > *, .pair input { min-width: 0; }
+
+@media (max-width: 360px) {
+  .switch button { padding-inline: .7rem; }
+  .wall-cal { margin-inline: -.9rem; padding-inline: .15rem; }
+  .pair { grid-template-columns: 1fr; }
+}

@@ -9,7 +9,7 @@ service cloud.firestore {
       allow get, create, update: if knowsCode(code);
       allow list, delete: if false;
       match /{col}/{id} {
-        allow read, write: if knowsCode(code) && col in ['ideas', 'votes', 'memories'];
+        allow read, write: if knowsCode(code) && col in ['ideas', 'votes', 'memories', 'dates', 'shop', 'tasks', 'decisions', 'goals'];
       }
     }
   }

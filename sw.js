@@ -1,6 +1,6 @@
 // קודם מהרשת, ואם אין רשת מהעותק השמור. כך כל עדכון מופיע בפתיחה הבאה.
 const CACHE = 'paam-rishona';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'store.js', 'config.js', 'ideas.js', 'art.js', 'shabbat.js', 'gcal.js', 'vendor/firebase.js', 'manifest.webmanifest', 'icons/icon-192.png',
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'ui.js', 'dates.js', 'views/today.js', 'views/calendar.js', 'store.js', 'config.js', 'ideas.js', 'art.js', 'shabbat.js', 'gcal.js', 'vendor/firebase.js', 'manifest.webmanifest', 'icons/icon-192.png',
   'fonts/karantina-hebrew-700-normal.woff2', 'fonts/karantina-latin-700-normal.woff2', 'fonts/rubik-hebrew-wght-normal.woff2', 'fonts/rubik-latin-wght-normal.woff2', 'fonts/gveret-levin-hebrew-400-normal.woff2', 'fonts/gveret-levin-latin-400-normal.woff2'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });

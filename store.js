@@ -3,8 +3,9 @@
 //   cloud: Firestore, מסונכרן בין שני הטלפונים
 import { firebaseConfig } from './config.js';
 
-const COLS = ['ideas', 'votes', 'memories'];
-const empty = () => ({ couple: null, ideas: {}, votes: {}, memories: {} });
+// אוספים חדשים מוסיפים גם כאן וגם ב־firestore.rules
+export const COLS = ['ideas', 'votes', 'memories', 'dates'];
+const empty = () => ({ couple: null, ...Object.fromEntries(COLS.map((c) => [c, {}])) });
 
 export function newCode() {
   const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -105,4 +106,6 @@ class CloudStore {
   async del(col, id) { const c = { ...this.state[col] }; delete c[id]; this.state[col] = c; this.onChange?.(); this.send(this.fb.deleteDoc(this.ref(col, id))); }
 }
 
-export const makeStore = () => (firebaseConfig ? new CloudStore() : new LocalStore());
+// ?local בכתובת: עובדים רק במכשיר הזה, גם כשיש Firebase. לבדיקות, בלי לגעת במידע האמיתי.
+export const forcedLocal = new URLSearchParams(location.search).has('local');
+export const makeStore = () => (firebaseConfig && !forcedLocal ? new CloudStore() : new LocalStore());
