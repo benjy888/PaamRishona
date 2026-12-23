@@ -192,6 +192,13 @@ blockquote { margin: 0; } blockquote p { font: 400 1.5rem/1.3 var(--hand); overf
 
 #toast { position: fixed; z-index: 30; inset-inline: 1rem; bottom: calc(6rem + env(safe-area-inset-bottom)); margin: auto; width: fit-content; max-width: 26rem; padding: .75rem 1.2rem; border-radius: 1rem; background: #34113F; color: #FFFDFB; box-shadow: 0 0 0 2px #FFFDFB; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #toast.on { opacity: 1; }
+/* סנכרון שנעצר: נשאר למעלה עד שזה מסתדר, לא נעלם כמו toast */
+#sync { position: fixed; z-index: 40; inset-inline: .75rem; top: calc(.6rem + env(safe-area-inset-top)); max-width: 30rem; margin: auto; display: flex; gap: .8rem; align-items: center; padding: .8rem 1rem; border-radius: 1rem; background: #34113F; color: #FFFDFB; border: 3px solid #F0483E; box-shadow: 0 4px 14px rgb(52 17 63 / .3); }
+#sync[hidden] { display: none; }
+#sync p { margin: 0; font-size: .95rem; line-height: 1.35; }
+#sync p + p { margin-top: .35rem; }
+#sync small { display: block; margin-top: .3rem; opacity: .7; font-size: .75rem; }
+#sync .btn { flex: none; padding: .5rem .9rem; }
 
 @media (max-height: 700px) { h1 { font-size: 3.4rem; } .deck { min-height: 20rem; } .card h2 { font-size: 2.4rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }

@@ -49,13 +49,33 @@ async function enter(c) {
   const slow = setTimeout(() => { view.innerHTML += '<p class="lead">זה לוקח יותר מהרגיל. כדאי לבדוק שיש חיבור לאינטרנט.</p>'; }, 8000);
   try {
     if (started === c && C()) return true;
-    store.onError = syncError;
-    const ok = await store.start(c, (err) => (err ? syncError(err) : render()));
+    store.onSync = showSync;
+    const ok = await store.start(c, render);
     started = c;
     return ok;
   } finally { clearTimeout(slow); }
 }
 function syncError(e) { console.error(e); toast(e?.code === 'permission-denied' ? 'אין הרשאה לשמור. כדאי לבדוק את הכללים ב־Firebase.' : 'הסנכרון נעצר. כדאי לבדוק את החיבור ולפתוח מחדש.'); }
+
+// כשמשהו לא מסתנכרן, הודעה למעלה שנשארת עד שזה מסתדר. בלי זה כל אחד רואה רק את מה שהוא עצמו הוסיף.
+const AREAS = { couple: 'הגדרות', ideas: 'שולחן', votes: 'שולחן', memories: 'אלבום', dates: 'יומן', shop: 'קניות', tasks: 'משימות', decisions: 'צריך להחליט', goals: 'מטרות' };
+function showSync(issues) {
+  const el = $('#sync'), by = { read: [], write: [] }, codes = new Set();
+  for (const [k, e] of issues) {
+    const [kind, col] = k.split(':');
+    if (by[kind] && !by[kind].includes(AREAS[col] || col)) by[kind].push(AREAS[col] || col);
+    if (e?.code) codes.add(e.code);
+  }
+  const denied = codes.has('permission-denied') ? ' השרת לא נותן הרשאה.' : '';
+  const lines = [
+    by.read.length && `הטלפון הזה לא מקבל עדכונים (${by.read.join(', ')}). מה שנוסף בטלפון השני לא יופיע כאן.${denied}`,
+    by.write.length && `משהו לא נשמר (${by.write.join(', ')}), ולכן הוא לא יופיע בטלפון השני.${denied}`,
+    issues.has('slow') && !by.write.length && 'שינויים מהטלפון הזה עוד לא הגיעו לשרת. מחכים לחיבור לאינטרנט.',
+  ].filter(Boolean);
+  el.hidden = !lines.length;
+  if (!lines.length) return;
+  el.innerHTML = `<div>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}${codes.size ? `<small dir="ltr">${esc([...codes].join(', '))}</small>` : ''}</div><button class="btn soft" data-act="reload">לרענן</button>`;
+}
 
 /* ---------- ציור המסך ---------- */
 function render() {
@@ -109,6 +129,7 @@ const acts = {
   stir(el) { el.classList.remove('stir'); void el.getBoundingClientRect(); el.classList.add('stir'); },
   close: closeSheet,
   retry: () => location.reload(),
+  reload: () => location.reload(),
   wake() { ctx.wakeShabbat = true; render(); },
   copy: (el) => tbl.copy(el.dataset.id),
   begin() {
